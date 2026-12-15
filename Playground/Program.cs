@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.Tracing;
 using System.Linq;
 using System.Runtime;
 
@@ -10,33 +11,22 @@ class Program
 {
     static void Main(string[] args)
     {
-        decimal[] money = { 1_200_000m, 350_000m, 2_000_000m, 500_000m, 6_000_000m, 7_000_000m };
-        decimal tongchi = 0;
-        decimal max = 0;
-        int khoanglon = 0;
-        int i = 1;
-        foreach (var amount in money)
+        var expenses = new List<Expense>
         {
-            string mucdo = amount switch
-            {
-                <1_000_000m  => "Nhỏ",
-                >=1_000_000m and <=5_000_000m  => "Vừa",
-                _    => "Lớn"
-            };
-
-            if (mucdo=="Lớn")
-            {
-                khoanglon++;
-            }
-            if (amount > max) max = amount;
-            tongchi += amount;
-            Console.WriteLine($"Khoan {i}: {amount:N0} d - {mucdo}");
-            i++;
+            new Expense { Id = 1, Description = "Tiền điện", Amount = 3_350_000m,   Date = new DateTime(2026, 10, 28), Category = "Hành chính" },
+            new Expense { Id = 2, Description = "Nhập hàng", Amount = 2_000_000m, Date = new DateTime(2026, 11, 2),  Category = "Mua hàng" },
+            new Expense { Id = 3, Description = "Nhập hàng", Amount = 6_000_000m, Date = new DateTime(2026, 11, 3),  Category = "Mua hàng" },
+            new Expense { Id = 4, Description = "Vận chuyển", Amount = 600_000m, Date = new DateTime(2026, 11, 6),  Category = "Dịch vụ" },
+            new Expense { Id = 5, Description = "Nhập hàng", Amount = 9_000_000m, Date = new DateTime(2026, 11, 7),  Category = "Mua hàng" },
+            new Expense { Id = 6, Description = "Vận chuyển", Amount = 700_000m, Date = new DateTime(2026, 11, 9),  Category = "Dịch vụ" },
+            new Expense { Id = 7, Description = "Nhập hàng", Amount = 10_000_000m, Date = new DateTime(2026, 11, 20),  Category = "Mua hàng" },
+            new Expense { Id = 8, Description = "Tiền điện", Amount = 1_000_000m, Date = new DateTime(2026, 11, 21),  Category = "Hành chính" }
+        };
+        foreach (var item in expenses)
+        {
+            string level = item.GetLevel();
+            Console.WriteLine($"[{item.Id}] {item.Date:dd/MM/yyyy} - {item.Description} ({item.Category}): {item.Amount:N0} đ - {level}");
         }
-        Console.WriteLine($"Tong chi: {tongchi:N0}");
-        Console.WriteLine($"Khoang chi lon nhat: {max:N0}");
-        Console.WriteLine($"So khoan chi lon: {khoanglon}");
-        Console.WriteLine($"Tong chi sau VAT: {CalculateVat(tongchi):N0}");
     }
 
 
