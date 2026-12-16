@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Diagnostics.Tracing;
 using System.Linq;
-using System.Runtime;
 
 namespace Playground;
 
@@ -27,15 +24,50 @@ class Program
             string level = item.GetLevel();
             Console.WriteLine($"[{item.Id}] {item.Date:dd/MM/yyyy} - {item.Description} ({item.Category}): {item.Amount:N0} đ - {level}");
         }
+        decimal totalAmount = expenses.Sum(e => e.Amount);
+        decimal totalAmountWithVat = expenses.Sum(e => e.Amount + e.CalculateVat());
+        Console.WriteLine($"Tổng chi: {totalAmount:N0} đ");
+        Console.WriteLine($"Tổng chi đã gồm VAT: {totalAmountWithVat:N0} đ");
+        var biggest = expenses.MaxBy(e => e.Amount);
+        Console.WriteLine($"Khoản lớn nhất: {biggest?.Description}");
+        var largeCount = expenses.Count(e => e.GetLevel() == "Lớn");
+        Console.WriteLine($"Số Khoản chi lớn: {largeCount}");
+        var groups = expenses.GroupBy(e => e.Category);
+        foreach (var group in groups)
+        {
+            decimal total = group.Sum(e => e.Amount);
+            Console.WriteLine($"Tổng chi cho {group.Key}: {total:N0} đ");
+        }
+
+        var novemberExpenses = expenses
+            .Where(e => e.Date.Month == 11 && e.Date.Year == 2026)
+            .OrderByDescending(e => e.Amount)
+            .ToList();
+        foreach (var item in novemberExpenses)
+        {
+            Console.WriteLine($"[{item.Id}] {item.Date:dd/MM/yyyy} - {item.Description} ({item.Category}): {item.Amount:N0} đ");
+        }
+        var budgets = new Dictionary<string, decimal>
+        {
+            ["Hành chính"] = 3_000_000m,
+            // ["Mua hàng"]   = 20_000_000m,
+            // ["Dịch vụ"]    = 2_000_000m
+        };
+        foreach (var group in groups)
+        {
+            decimal total = group.Sum(e => e.Amount);
+
+            if (budgets.TryGetValue(group.Key, out decimal limit))
+            {
+                if (total > limit)
+                {
+                    Console.WriteLine($"{group.Key} vượt ngân sách {total - limit:N0} đ");
+                }
+            }
+            else
+            {
+                Console.WriteLine($"{group.Key} chưa có ngân sách");
+            }
+        }
     }
-
-
-
-    static decimal CalculateVat(decimal price, decimal rate = 0.1m)
-    {
-        price = price + price * rate;
-        return price;
-    }
-
-    // ==================================
 }
